@@ -1,4 +1,6 @@
 import java.util.Scanner;
+import java.util.logging.Logger;
+import java.util.logging.Level;
 
 public class Game {
     private String playerName;
@@ -8,6 +10,8 @@ public class Game {
     private int attack;
     private int defense;
     private Scanner scanner;
+
+    private static final Logger LOGGER = Logger.getLogger(Game.class.getName());
 
     public Game(String playerName, String className, int maxHealth, int attack, int defense, Scanner scanner) {
         this.playerName = playerName;
@@ -26,22 +30,22 @@ public class Game {
         while (isAlive) {
             turn++;
 
-            System.out.println("\n--- Turn " + turn + " ---");
+            LOGGER.info("\n--- Turn " + turn + " ---");
             printHealthBar(currentHealth, maxHealth);
 
-            System.out.println("\nWhat do you do?");
-            System.out.println("1. Explore");
-            System.out.println("2. Rest");
-            System.out.println("3. Check Stats");
-            System.out.println("4. Quit");
-            System.out.print("Enter your choice (1-4): ");
+            LOGGER.info("\nWhat do you do?");
+            LOGGER.info("1. Explore");
+            LOGGER.info("2. Rest");
+            LOGGER.info("3. Check Stats");
+            LOGGER.info("4. Quit");
+            LOGGER.info("Enter your choice (1-4): ");
 
             String choice = scanner.nextLine().trim();
 
             if (choice.equals("1")) {
                 int enemyDamage = (int)(Math.random() * 15) + 5;
                 currentHealth -= enemyDamage;
-                System.out.println("You encountered a monster! You took " + enemyDamage + " damage.");
+                LOGGER.info("You encountered a monster! You took " + enemyDamage + " damage.");
 
                 if (currentHealth <= 0) {
                     currentHealth = 0;
@@ -53,41 +57,42 @@ public class Game {
                 if (currentHealth > maxHealth) {
                     currentHealth = maxHealth;
                 }
-                System.out.println("You rest and recover " + recoveredHealth + " health.");
+                LOGGER.info("You rest and recover " + recoveredHealth + " health.");
             } else if (choice.equals("3")) {
-                System.out.println("\n--- Character Stats ---");
-                System.out.println("Name: " + playerName);
-                System.out.println("Class: " + className);
-                System.out.println("Health: " + currentHealth + "/" + maxHealth);
-                System.out.println("Attack: " + attack);
-                System.out.println("Defense: " + defense);
-                System.out.println("Turn: " + turn);
+                LOGGER.info("\n--- Character Stats ---");
+                LOGGER.info("Name: " + playerName);
+                LOGGER.info("Class: " + className);
+                LOGGER.info("Health: " + currentHealth + "/" + maxHealth);
+                LOGGER.info("Attack: " + attack);
+                LOGGER.info("Defense: " + defense);
+                LOGGER.info("Turn: " + turn);
             } else if (choice.equals("4")) {
-                System.out.println("Thanks for playing, " + playerName + "!");
+                LOGGER.info("Thanks for playing, " + playerName + "!");
                 isAlive = false;
             } else {
-                System.out.println("Invalid choice. Please enter 1, 2, 3, or 4.");
+                LOGGER.info("Invalid choice. Please enter 1, 2, 3, or 4.");
             }
         }
 
         if (currentHealth <= 0) {
-            System.out.println("\n--- GAME OVER ---");
-            System.out.println("You have been defeated! Better luck next time, " + playerName + "!");
+            LOGGER.info("\n--- GAME OVER ---");
+            LOGGER.info("You have been defeated! Better luck next time, " + playerName + "!");
         }
     }
 
     static void printHealthBar(int currentHealth, int maxHealth) {
         int barLength = 20;
         int filledBars = (int)((double)currentHealth / maxHealth * barLength);
-
-        System.out.print("Health: [");
+        StringBuilder sb = new StringBuilder();
+        sb.append("Health: [");
         for (int i = 0; i < barLength; i++) {
             if (i < filledBars) {
-                System.out.print("█");
+                sb.append("█");
             } else {
-                System.out.print("░");
+                sb.append("░");
             }
         }
-        System.out.println("] " + currentHealth + "/" + maxHealth);
+        sb.append("] ").append(currentHealth).append("/").append(maxHealth);
+        LOGGER.info(sb.toString());
     }
 }
